@@ -1,0 +1,32 @@
+CLARIFYING QUESTIONS FOR PRODUCT TEAM
+=====================================
+
+1. Event Types Clarification:
+   - The acceptance criteria mentions "commits, pull requests, comments, merges" as examples. 
+   - I'm using all event types from GitHub's API (PushEvent, PullRequestEvent, IssueCommentEvent, etc.).
+   - Should we filter only to specific event types, or analyze all event types the user generates?
+
+2. "Recently" Definition:
+   - How far back should we look for "recent" activity? 
+   - Current implementation: Fetches up to 300 most recent events (GitHub API limit for public events).
+   - Should we limit by date range (e.g., last 30 days)?
+
+3. Repository Activity Timeline:
+   - Should we consider only the most recent activity for determining top 3 event types,
+     or aggregate all available events chronologically?
+
+4. Owned Repository Definition:
+   - Current implementation: Repos where the queried user is listed as the owner.
+   - Should we also consider repos where the user is an organization member with admin permissions?
+
+5. Output Format:
+   - Should the report be stdout, JSON file, database entry, or all of the above?
+   - Current: Both human-readable report and JSON file.
+
+6. Rate Limiting:
+   - GitHub public API allows 60 requests/hour unauthenticated.
+   - Should we implement retry logic with backoff?
+
+7. Error Handling:
+   - For invalid/private usernames: Should we silently skip or error out?
+   - Current: Errors out with clear message.

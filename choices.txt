@@ -1,0 +1,67 @@
+TECHNICAL CHOICES AND DESIGN DECISIONS
+=======================================
+
+1. LANGUAGE CHOICE: Python
+   - Chosen for its excellent libraries (requests), readability, and built-in data structures
+   - Easy to test and deploy
+   - Good for rapid development of API clients
+
+2. ARCHITECTURE:
+   - Object-oriented design with GitHubActivityTracker class
+   - Separation of concerns: API fetching, data aggregation, reporting
+   - Uses dataclasses for type safety and clarity
+
+3. API INTERACTION:
+   - Direct HTTP requests with requests library (no heavy dependencies)
+   - No authentication required (per spec - public API)
+   - Requests library chosen over urllib for better error handling and cleaner syntax
+
+4. DATA STRUCTURES:
+   - Counter from collections for efficient event type frequency counting
+   - defaultdict for aggregating events by repo
+   - Set for owned repositories (O(1) lookup)
+
+5. PAGINATION:
+   - Fetches multiple pages to get comprehensive activity data
+   - GitHub API returns newest events first
+   - Default: 10 pages (can be adjusted), limit per page to 100
+   - GitHub API hard limit: 300 most recent events accessible
+
+6. OWNED REPOSITORY DETECTION:
+   - Queries /users/{username}/repos endpoint with type=owner
+   - More reliable than parsing repo ownership from event data
+   - Single comprehensive fetch on startup
+
+7. ERROR HANDLING:
+   - Graceful timeout handling (10 second timeout per request)
+   - HTTP error codes properly caught and reported
+   - Script exits with non-zero code on critical failures
+   - Continues processing if individual page fetch fails
+
+8. OUTPUT:
+   - Human-readable report to stdout
+   - JSON file for programmatic consumption
+   - Repo sorted by activity (most to least)
+   - Owned repos clearly flagged
+
+9. TESTING STRATEGY:
+   - Command-line interface allows easy manual testing with various users
+   - Example: python activity_tracker.py ge0ffrey
+   - JSON output enables validation of results
+
+10. POTENTIAL IMPROVEMENTS (not implemented due to time):
+    - Database persistence for tracking trends over time
+    - Caching to reduce API calls
+    - Authentication for higher rate limits
+    - More sophisticated trend analysis
+    - Unit tests with mocking
+
+11. TRICKY ASPECTS:
+    - GitHub's event API doesn't return all historical events, only recent ones
+      Solution: Documented this and default to 10 pages as reasonable compromise
+    
+    - Repo name from event API includes owner prefix (owner/repo)
+      Solution: Parse this format consistently, extract owner from repo name
+    
+    - Owned repos endpoint paginates, need to fetch all pages
+      Solution: Loop until empty response received
