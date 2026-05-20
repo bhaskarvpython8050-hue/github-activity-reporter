@@ -1,0 +1,7 @@
+Questions for Product Team
+
+1. How far back should "recently" go? The GitHub public events endpoint returns a limited window of the user's most recent public activity (usually the last 30 events). Should we use that default window, or a larger window with pagination?
+
+2. What counts as "contributed to recently"? I assumed any repository appearing in the user's recent public events is a contribution, even if it is a comment or review activity.
+
+3. How should event categories be grouped? I mapped GitHub event types into broad categories: commits, pull requests, merges, comments, and issues. If you want a stricter definition, I can align more closely to your expected categories.

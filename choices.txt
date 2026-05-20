@@ -1,0 +1,14 @@
+Implementation choices
+
+- Used the GitHub public events endpoint: https://api.github.com/users/{username}/events/public
+- Treated any repository found in the recent public events as a repository the user has "contributed to recently." This includes push events, pull request actions, issue comments, and review events.
+- Categorized GitHub event types into human-friendly activity buckets:
+  * PushEvent -> commits
+  * PullRequestEvent -> pull requests or merges
+  * PullRequestReviewEvent / review comment events / issue comment events -> comments
+  * IssuesEvent -> issues
+  * ForkEvent -> forks
+  * DeploymentEvent -> deployments
+  * All other event types -> other
+- Flagged owned repos by comparing the repo owner to the requested username.
+- Added a simple CLI and output formatting for readability.
